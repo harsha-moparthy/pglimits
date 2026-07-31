@@ -150,7 +150,8 @@ the same instance: in most repeats, p99 moved from ~3ms to ~5ms. Nothing
 alarming. Then one repeat hit **p99 328ms, max 796ms** — and the per-second
 `pg_stat` samples show exactly why: the spike seconds coincide with an
 autovacuum cycle completing on the jobs table (dead tuples 376k -> 80k at the
-spike second) while WAL ran at ~2GB/min. The same episode cut the background
+spike second) while WAL ran at 1.0-1.5GB/min (run peak 1.64). The same
+episode cut the background
 queue's own throughput from ~40k to ~17k jobs/s.
 
 That is the honest shape of "one Postgres for everything": steady-state
