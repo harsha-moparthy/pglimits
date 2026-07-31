@@ -43,6 +43,7 @@ commands:
   pubsub   pub/sub fan-out bench  (--system pg|redis)
   vector   vector search bench    (--system pg|qdrant)
   mixed    interference: search under queue churn (--target fts|vector|pubsub)
+  settle   truncate jobs, checkpoint, wait for autovacuum to go quiet
   report   render results/*.json into a Markdown report`)
 	os.Exit(2)
 }
@@ -181,6 +182,10 @@ func main() {
 		save(solo, env.ResultsDir)
 		save(mixed, env.ResultsDir)
 		save(queue, env.ResultsDir)
+
+	case "settle":
+		fail(workloads.Settle(ctx, env))
+		fmt.Println("settled: jobs truncated, checkpoint done, autovacuum quiet")
 
 	case "report":
 		fs := flag.NewFlagSet("report", flag.ExitOnError)

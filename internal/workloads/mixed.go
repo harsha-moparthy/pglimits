@@ -22,26 +22,71 @@ type MixedCfg struct {
 	Queue     QueueCfg // background churn (closed loop)
 }
 
+// Settle clears queue-table debt from earlier experiments, forces a
+// checkpoint, and waits for autovacuum to go quiet, so each experiment
+// starts from a quiet instance instead of paying for its predecessor.
+func Settle(ctx context.Context, env Env) error {
+	pool, err := env.Pool(ctx, 2)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	if _, err := pool.Exec(ctx, `TRUNCATE jobs RESTART IDENTITY`); err != nil {
+		return err
+	}
+	if _, err := pool.Exec(ctx, `CHECKPOINT`); err != nil {
+		return err
+	}
+	deadline := time.Now().Add(2 * time.Minute)
+	for {
+		var n int
+		if err := pool.QueryRow(ctx,
+			`SELECT count(*) FROM pg_stat_activity WHERE backend_type = 'autovacuum worker'`).Scan(&n); err != nil {
+			return err
+		}
+		if n == 0 {
+			time.Sleep(3 * time.Second) // grace so a just-finished worker's effects flush
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("autovacuum still active after 2m")
+		}
+		time.Sleep(2 * time.Second)
+	}
+}
+
 // MixedBench runs the solo phase, then the contended phase with queue churn
 // started 10s early so autovacuum pressure is already building. Returns
 // solo result, contended result, and the background queue result.
+// Each measured phase is preceded by a 10s unrecorded warmup at the same
+// rate (connection establishment and plan caching otherwise pollute p99).
 func MixedBench(ctx context.Context, env Env, cfg MixedCfg) (solo, mixed, queue *bench.Result, err error) {
-	runFG := func() (*bench.Result, error) {
+	runFGDur := func(d time.Duration) (*bench.Result, error) {
 		switch cfg.Target {
 		case "fts":
-			return FTSPGBench(ctx, env, cfg.Workers, cfg.Dur, cfg.Rate, cfg.VocabSize, cfg.Seed)
+			return FTSPGBench(ctx, env, cfg.Workers, d, cfg.Rate, cfg.VocabSize, cfg.Seed)
 		case "vector":
-			return VectorPGBench(ctx, env, cfg.Workers, cfg.Dur, cfg.Rate, cfg.Ef)
+			return VectorPGBench(ctx, env, cfg.Workers, d, cfg.Rate, cfg.Ef)
 		case "pubsub":
 			ps := DefaultPubSubCfg()
 			ps.Rate = cfg.Rate
-			ps.Dur = cfg.Dur
+			ps.Dur = d
 			return PubSubPGBench(ctx, env, ps)
 		default:
 			return nil, fmt.Errorf("unknown mixed target %q", cfg.Target)
 		}
 	}
+	runFG := func() (*bench.Result, error) {
+		if _, err := runFGDur(10 * time.Second); err != nil { // warmup, discarded
+			return nil, err
+		}
+		return runFGDur(cfg.Dur)
+	}
 
+	fmt.Printf("[mixed:%s] settling (truncate jobs, wait for autovacuum)\n", cfg.Target)
+	if err := Settle(ctx, env); err != nil {
+		return nil, nil, nil, err
+	}
 	fmt.Printf("[mixed:%s] solo phase (%.0f ops/s for %s)\n", cfg.Target, cfg.Rate, cfg.Dur)
 	solo, err = runFG()
 	if err != nil {
