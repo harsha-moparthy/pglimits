@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Full study: envelopes for each workload on Postgres and its dedicated
+# counterpart, then the interference matrix. ~40 minutes end to end.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+BIN="go run ./cmd/pglimits"
+
+echo "=== envelopes: job queue ==="
+$BIN queue --system pg    --mode twophase --producers 4 --consumers 8  --dur 45s
+$BIN queue --system pg    --mode twophase --producers 8 --consumers 16 --dur 45s
+$BIN queue --system pg    --mode delete   --producers 8 --consumers 16 --dur 45s
+$BIN queue --system redis --producers 4 --consumers 8  --dur 45s
+$BIN queue --system redis --producers 8 --consumers 16 --dur 45s
+
+echo "=== envelopes: full-text search ==="
+for w in 4 16 32; do
+  $BIN fts --system pg --workers $w --dur 30s
+  $BIN fts --system es --workers $w --dur 30s
+done
+
+echo "=== envelopes: vector search ==="
+for ef in 40 64 128; do
+  $BIN vector --system pg     --workers 16 --ef $ef --dur 30s
+  $BIN vector --system qdrant --workers 16 --ef $ef --dur 30s
+done
+
+echo "=== envelopes: pub/sub fan-out (10 subscribers) ==="
+for rate in 500 2000 5000 10000; do
+  $BIN pubsub --system pg    --subs 10 --rate $rate --dur 20s
+  $BIN pubsub --system redis --subs 10 --rate $rate --dur 20s
+done
+
+echo "=== interference: search under queue churn ==="
+$BIN mixed --target fts    --rate "${FTS_RATE:-150}"    --workers 32 --dur 90s
+$BIN mixed --target vector --rate "${VECTOR_RATE:-300}" --workers 32 --dur 90s
+$BIN mixed --target pubsub --rate "${PUBSUB_RATE:-1000}" --dur 90s
+
+$BIN report
+echo "done: see RESULTS.md"
