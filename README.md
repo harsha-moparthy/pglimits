@@ -18,7 +18,18 @@ and the whole study reruns with three commands.
 
 ## Results at a glance
 
-<!-- RESULTS_SUMMARY -->
+One tuned Postgres 16 (7 vCPU / 24GB VM, all systems on the same box), 200k-doc
+corpus, 200k x 384-dim vectors, measured medians of repeated runs. Full tables
+in [RESULTS.md](RESULTS.md), raw artifacts in `results/`.
+
+| workload | Postgres | dedicated system | verdict at this scale |
+|---|---|---|---|
+| job queue, throughput (closed loop) | **45-47k jobs/s** two-phase claim+ack, 72k delete-mode | Redis 8-11k jobs/s (single-job BLMOVE+LREM pattern) | Postgres wins throughput via batched claims; Redis pattern pays one round trip per job |
+| job queue, latency @5k jobs/s | p50 1.00ms / p99 2.46ms | p50 1.29ms / p99 2.35ms | tie — a durable SQL queue costs nothing extra at moderate rates |
+| full-text search (2-term AND, ranked top-10) | **22.9k qps** @32 clients, p99 4.6ms | Elasticsearch 15.2k qps, p99 3.4ms | Postgres wins on an in-cache corpus; ES's strengths (aggregations, relevance tooling, horizontal scale) are untested here |
+| vector search @ recall 0.95+ | 3.6k qps @ recall **0.949** (ef=128) — cannot reach 0.97 in this sweep | Qdrant 4.7k qps @ recall 0.968, 3.9k @ 0.994 | matched-ef comparisons flatter pgvector; at matched *recall* Qdrant wins clearly |
+| pub/sub fan-out (10 subscribers) | saturates ~**11.7k msgs/s** published (117k deliveries/s), p99 2.0ms | Redis ~14.2k msgs/s (142k deliveries/s), p99 1.7ms | far closer than folklore; NOTIFY's real limits are semantic (8KB payloads, no persistence, delivery at commit) |
+| search p99 under 40k jobs/s queue churn | usually +1-2ms... until autovacuum lands: one repeat hit **p99 328ms / max 796ms** | n/a (isolation by construction) | interference is episodic, not steady-state — and that is exactly why it escapes short benchmarks |
 
 ## Method
 
@@ -87,11 +98,82 @@ go run ./cmd/pglimits report
 
 ## Findings
 
-<!-- FINDINGS -->
+### 1. The queue folklore is backwards at moderate scale
+
+`FOR UPDATE SKIP LOCKED` with batched claims sustained **45-47k jobs/s**
+(two-phase claim+ack) and **72k jobs/s** (single-statement delete mode) —
+while the Redis reliable-queue pattern (BLMOVE + LREM ack, one job per
+round trip) managed 8-11k jobs/s. That is a *pattern* asymmetry, not a Redis
+weakness: Postgres amortizes 20 jobs per statement, Redis pays a round trip
+per job. But it is the pattern people actually deploy. At a matched open-loop
+5,000 jobs/s, end-to-end job latency was indistinguishable (p99 2.46ms vs
+2.35ms) — with Postgres also giving you transactional enqueue and durability.
+
+The caveat is the flip side: closed-loop churn left 1-2M-row backlogs, and
+two-phase mode writes two row versions per job. That debt is invisible in the
+queue benchmark itself and lands on *other* workloads (finding 5).
+
+### 2. Postgres wins full-text search at the scale most apps actually have
+
+On a 200k-doc Zipf corpus (fits in shared_buffers), ranked 2-term AND queries:
+Postgres GIN hit **22.9k qps** at 32 clients (p50 1.2ms, p99 4.6ms) vs
+Elasticsearch's 15.2k qps (p50 2.1ms, p99 3.4ms). ES held slightly tighter
+tails at saturation; Postgres delivered ~50% more throughput and lower p50 at
+every concurrency level. Neither ranking quality nor ES's real differentiators
+(aggregations, faceting, horizontal scale, very large corpora) are measured
+here — but for "search my app's rows", the GIN index is not the bottleneck.
+
+### 3. Vector search: compare at matched recall, not matched ef
+
+At the same graph parameters (m=16, ef_construction=64) and the same ef,
+pgvector posts higher raw qps (6.4k vs 4.7k at ef=40). That comparison is
+misleading: pgvector's recall@10 at those settings is **0.82-0.95** while
+Qdrant's is **0.97-0.99** on identical data with exact ground truth. At any
+recall target above ~0.95, pgvector could not get there in this sweep at all;
+Qdrant delivered 0.994 at 3.9k qps with flat p99. pgvector is a fine default
+when 0.9-ish recall is acceptable and the operational win of staying in
+Postgres matters; it is not the tool for recall-critical retrieval.
+
+### 4. LISTEN/NOTIFY is much better than its reputation — until you need its missing semantics
+
+With 16 publishers and 10 subscribers, Postgres sustained ~**11.7k published
+msgs/s = 117k deliveries/s** at p99 2.0ms; Redis reached ~14.2k/142k at p99
+1.7ms. A 20% edge, not an order of magnitude. The real reasons to reach for a
+broker are semantic: NOTIFY payloads cap at ~8KB, notifications are dropped
+for absent listeners (no persistence/replay), delivery waits for commit, and
+every notification funnels through one global queue.
+
+### 5. Interference is episodic — the failure mode short benchmarks cannot see
+
+Search held at a fixed rate while a two-phase queue churned ~40k jobs/s on
+the same instance: in most repeats, p99 moved from ~3ms to ~5ms. Nothing
+alarming. Then one repeat hit **p99 328ms, max 796ms** — and the per-second
+`pg_stat` samples show exactly why: the spike seconds coincide with an
+autovacuum cycle completing on the jobs table (dead tuples 376k -> 80k at the
+spike second) while WAL ran at ~2GB/min. The same episode cut the background
+queue's own throughput from ~40k to ~17k jobs/s.
+
+That is the honest shape of "one Postgres for everything": steady-state
+interference at these rates is small, but vacuum debt from queue churn
+converts into occasional few-hundred-ms tail events for *every* co-located
+workload. If your latency SLO is measured in p999s, this is the line item
+that eventually forces the split — not average throughput.
 
 ## Decision guide
 
-<!-- DECISION_GUIDE -->
+Evidence-based, for a single-node Postgres of roughly this size (numbers
+scale with hardware, the *shapes* transfer):
+
+| situation | recommendation |
+|---|---|
+| < ~20k jobs/s, jobs need transactional integrity | Postgres SKIP LOCKED queue, batched claims, delete-mode acks; tuned autovacuum is non-negotiable |
+| > ~50k jobs/s sustained, or queue co-located with p99-sensitive reads | dedicated queue — not for throughput, for isolating vacuum/WAL debt |
+| app search over 10^5-10^6 rows, standard ranked matching | Postgres GIN; ES buys tail latency at saturation, aggregations, and scale-out, not raw qps |
+| vector search, recall <= ~0.95 acceptable | pgvector HNSW, one system, transactional upserts |
+| recall-critical retrieval (>= 0.97) | dedicated vector DB; pgvector could not reach it in this sweep |
+| pub/sub between app instances, fire-and-forget, small payloads | LISTEN/NOTIFY comfortably to ~10k msgs/s; know the 8KB / no-replay / commit-latency caveats |
+| pub/sub needing persistence, replay, or large payloads | broker — for semantics, not speed |
+| mixed workloads + strict tail SLOs | budget for episodic autovacuum-driven tail events (hundreds of ms), or isolate the churn-heavy workload first |
 
 ## Limitations
 

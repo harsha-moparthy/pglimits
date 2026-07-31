@@ -6,110 +6,108 @@ Generated from `results/*.json`.
 
 | system | params | ops | ops/s | p50 ms | p90 ms | p99 ms | p99.9 ms | max ms | errs | extra |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| elasticsearch | workers=4 | 54934 | 1831 | 2.00 | 2.98 | 5.99 | 14.13 | 158.8 | 0 |  |
-| elasticsearch | workers=16 | 219069 | 7302 | 2.00 | 3.08 | 5.55 | 18.21 | 158.7 | 0 |  |
-| elasticsearch | workers=32 | 106954 | 3565 | 5.24 | 17.83 | 55.59 | 190.11 | 595.2 | 0 |  |
-| postgres | rate_qps=0 workers=4 | 130901 | 4363 | 0.81 | 1.41 | 2.38 | 5.61 | 17.3 | 0 |  |
-| postgres | rate_qps=0 workers=16 | 347551 | 11585 | 1.23 | 2.21 | 3.71 | 7.03 | 33.9 | 0 |  |
-| postgres | rate_qps=0 workers=32 | 376792 | 12560 | 2.06 | 4.30 | 9.63 | 27.69 | 389.1 | 0 |  |
+| elasticsearch | workers=4 | 142232 | 4741 | 0.81 | 0.94 | 1.59 | 4.03 | 77.9 | 0 |  |
+| elasticsearch | workers=16 | 396333 | 13211 | 1.17 | 1.59 | 2.06 | 5.41 | 14.2 | 0 |  |
+| elasticsearch | workers=32 | 455757 | 15192 | 2.08 | 2.64 | 3.39 | 7.29 | 19.9 | 0 |  |
+| postgres | rate_qps=0 workers=4 | 236467 | 7882 | 0.43 | 0.64 | 1.63 | 8.53 | 42.2 | 0 |  |
+| postgres | rate_qps=0 workers=16 | 592058 | 19735 | 0.72 | 1.24 | 2.12 | 3.31 | 9.5 | 0 |  |
+| postgres | rate_qps=0 workers=32 | 687110 | 22904 | 1.18 | 2.38 | 4.64 | 8.13 | 18.2 | 0 |  |
 
 ## mixed_fts
 
 | system | params | ops | ops/s | p50 ms | p90 ms | p99 ms | p99.9 ms | max ms | errs | extra |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| postgres | rate_qps=500 workers=32 | 22499 | 500 | 1.51 | 2.76 | 18.03 | 184.28 | 248.9 | 0 | phase=solo |
-| postgres | rate_qps=500 workers=32 | 22499 | 500 | 1.20 | 2.98 | 10.03 | 64.16 | 126.8 | 0 | phase=under_queue_churn |
-| postgres | rate_qps=500 workers=32 | 22498 | 500 | 1.79 | 3.89 | 11.82 | 47.83 | 129.9 | 0 | phase=solo |
-| postgres | rate_qps=500 workers=32 | 22499 | 500 | 4.61 | 47.22 | 182.58 | 349.49 | 619.2 | 0 | phase=under_queue_churn |
-| postgres | rate_qps=500 workers=32 | 22499 | 500 | 1.50 | 5.27 | 33.88 | 87.21 | 125.9 | 0 | phase=solo |
-| postgres | rate_qps=500 workers=32 | 22499 | 500 | 1.98 | 5.21 | 47.89 | 145.59 | 260.7 | 0 | phase=under_queue_churn |
+| postgres | rate_qps=500 workers=32 | 22499 | 500 | 1.15 | 1.99 | 3.23 | 4.96 | 23.4 | 0 | phase=solo |
+| postgres | rate_qps=500 workers=32 | 22499 | 500 | 0.83 | 1.76 | 3.03 | 4.65 | 6.3 | 0 | phase=under_queue_churn |
+| postgres | rate_qps=500 workers=32 | 22499 | 500 | 1.19 | 1.80 | 2.90 | 5.13 | 22.5 | 0 | phase=solo |
+| postgres | rate_qps=500 workers=32 | 22499 | 500 | 0.80 | 1.88 | 3.56 | 5.37 | 7.8 | 0 | phase=under_queue_churn |
+| postgres | rate_qps=500 workers=32 | 22499 | 500 | 0.84 | 1.49 | 4.42 | 27.27 | 77.4 | 0 | phase=solo |
+| postgres | rate_qps=500 workers=32 | 22499 | 500 | 0.85 | 2.06 | 328.25 | 586.83 | 796.1 | 0 | phase=under_queue_churn |
 
 ## mixed_fts_bgqueue
 
 | system | params | ops | ops/s | p50 ms | p90 ms | p99 ms | p99.9 ms | max ms | errs | extra |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 1045340 | 17422 | 6702.50 | 10861.37 | 12365.06 | 12417.27 | 12427.6 | 0 | phase=background_churn_during_fts produced=1.29996e+06 backlog_at_end=254700 |
-| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 484800 | 8080 | 4236.62 | 9604.13 | 10680.31 | 10788.90 | 10851.1 | 0 | phase=background_churn_during_fts produced=552200 backlog_at_end=67480 |
-| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 863880 | 14398 | 2198.63 | 6899.54 | 8546.99 | 9249.27 | 9262.3 | 0 | phase=background_churn_during_fts produced=1.00176e+06 backlog_at_end=137960 |
+| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 2551980 | 42533 | 10816.92 | 19273.46 | 21374.18 | 21718.70 | 21755.9 | 0 | phase=background_churn_during_fts produced=4.07246e+06 backlog_at_end=1.52056e+06 |
+| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 2455600 | 40927 | 12083.79 | 20249.14 | 22194.90 | 22518.63 | 22555.4 | 0 | phase=background_churn_during_fts produced=4.01378e+06 backlog_at_end=1.55826e+06 |
+| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 1048880 | 17481 | 5249.26 | 8305.95 | 8867.09 | 9001.59 | 9029.2 | 0 | phase=background_churn_during_fts produced=1.24796e+06 backlog_at_end=199160 |
 
 ## mixed_pubsub
 
 | system | params | ops | ops/s | p50 ms | p90 ms | p99 ms | p99.9 ms | max ms | errs | extra |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| postgres | payload_bytes=64 publish_rate_msgs_sec=1000 publishers=2 subscribers=10 | 413516 | 9189 | 1.08 | 3.07 | 10.50 | 35.46 | 186.0 | 0 | phase=solo published=41352 expected_deliveries=413520 |
-| postgres | payload_bytes=64 publish_rate_msgs_sec=1000 publishers=2 subscribers=10 | 337877 | 7508 | 1.83 | 7.08 | 31.73 | 75.63 | 148.9 | 0 | phase=under_queue_churn published=33788 expected_deliveries=337880 |
-| postgres | payload_bytes=64 publish_rate_msgs_sec=1000 publishers=2 subscribers=10 | 443830 | 9863 | 0.79 | 1.34 | 2.54 | 10.51 | 69.2 | 0 | phase=solo published=44383 expected_deliveries=443830 |
-| postgres | payload_bytes=64 publish_rate_msgs_sec=1000 publishers=2 subscribers=10 | 400850 | 8908 | 1.42 | 3.75 | 10.04 | 23.09 | 91.1 | 0 | phase=under_queue_churn published=40085 expected_deliveries=400850 |
-| postgres | payload_bytes=64 publish_rate_msgs_sec=1000 publishers=2 subscribers=10 | 359206 | 7982 | 1.72 | 5.52 | 13.46 | 34.62 | 116.7 | 0 | phase=solo published=35921 expected_deliveries=359210 |
-| postgres | payload_bytes=64 publish_rate_msgs_sec=1000 publishers=2 subscribers=10 | 230929 | 5132 | 2.60 | 10.40 | 49.68 | 129.98 | 266.2 | 0 | phase=under_queue_churn published=23093 expected_deliveries=230930 |
+| postgres | payload_bytes=64 publish_rate_msgs_sec=1000 publishers=2 subscribers=10 | 449640 | 9992 | 0.45 | 0.56 | 2.13 | 3.09 | 4.2 | 0 | phase=solo published=44964 expected_deliveries=449640 |
+| postgres | payload_bytes=64 publish_rate_msgs_sec=1000 publishers=2 subscribers=10 | 449920 | 9998 | 0.54 | 1.55 | 3.25 | 5.02 | 12.6 | 0 | phase=under_queue_churn published=44992 expected_deliveries=449920 |
+| postgres | payload_bytes=64 publish_rate_msgs_sec=1000 publishers=2 subscribers=10 | 449640 | 9992 | 0.46 | 0.57 | 2.04 | 3.03 | 5.9 | 0 | phase=solo published=44964 expected_deliveries=449640 |
+| postgres | payload_bytes=64 publish_rate_msgs_sec=1000 publishers=2 subscribers=10 | 449750 | 9994 | 0.55 | 1.60 | 3.43 | 5.41 | 9.7 | 0 | phase=under_queue_churn published=44975 expected_deliveries=449750 |
+| postgres | payload_bytes=64 publish_rate_msgs_sec=1000 publishers=2 subscribers=10 | 449620 | 9992 | 0.45 | 0.56 | 1.00 | 2.02 | 11.6 | 0 | phase=solo published=44962 expected_deliveries=449620 |
+| postgres | payload_bytes=64 publish_rate_msgs_sec=1000 publishers=2 subscribers=10 | 449870 | 9997 | 0.50 | 0.89 | 1.80 | 2.99 | 10.7 | 0 | phase=under_queue_churn published=44987 expected_deliveries=449870 |
 
 ## mixed_pubsub_bgqueue
 
 | system | params | ops | ops/s | p50 ms | p90 ms | p99 ms | p99.9 ms | max ms | errs | extra |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 590280 | 9838 | 1976.09 | 6270.85 | 6470.53 | 6514.60 | 6554.5 | 0 | phase=background_churn_during_pubsub produced=652560 backlog_at_end=62360 |
-| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 857680 | 14295 | 5468.93 | 9387.38 | 13539.04 | 13635.45 | 13681.4 | 0 | phase=background_churn_during_pubsub produced=1.03458e+06 backlog_at_end=176980 |
-| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 392760 | 6546 | 2296.70 | 6593.73 | 8285.56 | 8361.80 | 8404.1 | 0 | phase=background_churn_during_pubsub produced=426160 backlog_at_end=33480 |
+| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 2340920 | 39015 | 12954.67 | 22906.23 | 24304.60 | 24418.34 | 24429.9 | 0 | phase=background_churn_during_pubsub produced=3.9726e+06 backlog_at_end=1.63176e+06 |
+| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 2117360 | 35289 | 15591.59 | 23680.17 | 27055.68 | 27079.11 | 27081.8 | 0 | phase=background_churn_during_pubsub produced=3.83238e+06 backlog_at_end=1.7151e+06 |
+| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 1074320 | 17905 | 7272.50 | 11295.18 | 13189.31 | 13315.98 | 13339.6 | 0 | phase=background_churn_during_pubsub produced=1.35368e+06 backlog_at_end=279440 |
 
 ## mixed_vector
 
 | system | params | ops | ops/s | p50 ms | p90 ms | p99 ms | p99.9 ms | max ms | errs | extra |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| postgres | ef_search=64 rate_qps=400 workers=32 | 17997 | 400 | 7.15 | 45.46 | 162.21 | 261.37 | 364.6 | 0 | phase=solo recall_at_10=0.893 |
-| postgres | ef_search=64 rate_qps=400 workers=32 | 17540 | 390 | 3.62 | 396.02 | 2674.09 | 2774.59 | 2799.4 | 0 | phase=under_queue_churn recall_at_10=0.893 |
-| postgres | ef_search=64 rate_qps=400 workers=32 | 17998 | 400 | 3.84 | 6.60 | 16.43 | 44.62 | 100.5 | 0 | phase=solo recall_at_10=0.893 |
-| postgres | ef_search=64 rate_qps=400 workers=32 | 17998 | 400 | 6.15 | 40.13 | 246.10 | 405.83 | 663.6 | 0 | phase=under_queue_churn recall_at_10=0.893 |
-| postgres | ef_search=64 rate_qps=400 workers=32 | 17999 | 400 | 3.74 | 6.78 | 38.39 | 98.75 | 161.7 | 0 | phase=solo recall_at_10=0.893 |
-| postgres | ef_search=64 rate_qps=400 workers=32 | 17999 | 400 | 5.60 | 124.12 | 461.64 | 645.16 | 750.6 | 0 | phase=under_queue_churn recall_at_10=0.893 |
+| postgres | ef_search=64 rate_qps=400 workers=32 | 17999 | 400 | 1.91 | 2.33 | 3.02 | 3.63 | 5.3 | 0 | phase=solo recall_at_10=0.893 |
+| postgres | ef_search=64 rate_qps=400 workers=32 | 17999 | 400 | 1.96 | 3.01 | 4.64 | 6.38 | 11.0 | 0 | phase=under_queue_churn recall_at_10=0.893 |
+| postgres | ef_search=64 rate_qps=400 workers=32 | 17999 | 400 | 1.90 | 2.36 | 3.09 | 3.80 | 7.1 | 0 | phase=solo recall_at_10=0.893 |
+| postgres | ef_search=64 rate_qps=400 workers=32 | 17999 | 400 | 1.98 | 3.20 | 4.97 | 6.84 | 9.1 | 0 | phase=under_queue_churn recall_at_10=0.893 |
+| postgres | ef_search=64 rate_qps=400 workers=32 | 17999 | 400 | 1.76 | 2.09 | 2.86 | 4.85 | 13.9 | 0 | phase=solo recall_at_10=0.893 |
+| postgres | ef_search=64 rate_qps=400 workers=32 | 17999 | 400 | 1.88 | 3.03 | 4.63 | 6.97 | 14.1 | 0 | phase=under_queue_churn recall_at_10=0.893 |
 
 ## mixed_vector_bgqueue
 
 | system | params | ops | ops/s | p50 ms | p90 ms | p99 ms | p99.9 ms | max ms | errs | extra |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 850680 | 14178 | 2358.54 | 8037.88 | 9333.91 | 9673.01 | 9705.7 | 0 | phase=background_churn_during_vector produced=973940 backlog_at_end=123300 |
-| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 470860 | 7848 | 3001.21 | 7052.66 | 8576.36 | 8835.36 | 8861.8 | 0 | phase=background_churn_during_vector produced=509440 backlog_at_end=38660 |
-| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 304340 | 5072 | 3664.61 | 8788.94 | 12894.80 | 13113.75 | 13129.7 | 0 | phase=background_churn_during_vector produced=336120 backlog_at_end=31860 |
+| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 2403740 | 40062 | 12039.41 | 21004.05 | 22394.87 | 22679.81 | 22708.5 | 0 | phase=background_churn_during_vector produced=3.95032e+06 backlog_at_end=1.54666e+06 |
+| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 2306260 | 38438 | 13580.00 | 22076.13 | 23407.35 | 23472.04 | 23490.4 | 0 | phase=background_churn_during_vector produced=3.90324e+06 backlog_at_end=1.59706e+06 |
+| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 2086180 | 34770 | 12310.03 | 18506.31 | 20452.74 | 20574.86 | 20592.9 | 0 | phase=background_churn_during_vector produced=3.2812e+06 backlog_at_end=1.19512e+06 |
 
 ## pubsub
 
 | system | params | ops | ops/s | p50 ms | p90 ms | p99 ms | p99.9 ms | max ms | errs | extra |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| postgres | payload_bytes=64 publish_rate_msgs_sec=2000 publishers=16 subscribers=10 | 386251 | 19313 | 1.01 | 3.14 | 13.95 | 46.18 | 305.3 | 0 | published=38625 expected_deliveries=386250 |
-| postgres | payload_bytes=64 publish_rate_msgs_sec=5000 publishers=16 subscribers=10 | 545101 | 27255 | 3.98 | 12.98 | 36.67 | 104.83 | 160.1 | 0 | published=54512 expected_deliveries=545120 |
-| postgres | payload_bytes=64 publish_rate_msgs_sec=10000 publishers=16 subscribers=10 | 1485460 | 74273 | 1.54 | 2.99 | 7.16 | 18.59 | 75.4 | 0 | published=148547 expected_deliveries=1.48547e+06 |
-| postgres | payload_bytes=64 publish_rate_msgs_sec=20000 publishers=16 subscribers=10 | 1620742 | 81037 | 1.84 | 3.04 | 5.30 | 12.88 | 44.6 | 0 | published=162077 expected_deliveries=1.62077e+06 |
-| postgres | payload_bytes=64 publish_rate_msgs_sec=5000 publishers=16 subscribers=10 | 996813 | 49841 | 0.56 | 0.75 | 1.03 | 2.07 | 8.3 | 0 | published=99681 expected_deliveries=996810 |
-| redis | payload_bytes=64 publish_rate_msgs_sec=500 publishers=16 subscribers=10 | 97590 | 4880 | 1.04 | 2.54 | 19.38 | 42.59 | 56.3 | 0 | published=9759 expected_deliveries=97590 |
-| redis | payload_bytes=64 publish_rate_msgs_sec=2000 publishers=16 subscribers=10 | 377790 | 18890 | 1.88 | 5.64 | 14.10 | 24.15 | 48.7 | 0 | published=37795 expected_deliveries=377950 |
-| redis | payload_bytes=64 publish_rate_msgs_sec=5000 publishers=16 subscribers=10 | 896270 | 44814 | 1.14 | 3.43 | 7.91 | 17.30 | 31.3 | 0 | published=89631 expected_deliveries=896310 |
-| redis | payload_bytes=64 publish_rate_msgs_sec=10000 publishers=16 subscribers=10 | 1385070 | 69254 | 1.46 | 3.72 | 8.86 | 19.10 | 61.9 | 0 | published=138518 expected_deliveries=1.38518e+06 |
-| redis | payload_bytes=64 publish_rate_msgs_sec=20000 publishers=16 subscribers=10 | 2846198 | 142310 | 1.04 | 1.57 | 2.37 | 5.40 | 13.6 | 0 | published=284637 expected_deliveries=2.84637e+06 |
+| postgres | payload_bytes=64 publish_rate_msgs_sec=500 publishers=16 subscribers=10 | 99960 | 4998 | 0.92 | 1.25 | 2.29 | 3.00 | 5.3 | 0 | published=9996 expected_deliveries=99960 |
+| postgres | payload_bytes=64 publish_rate_msgs_sec=2000 publishers=16 subscribers=10 | 399990 | 20000 | 0.35 | 0.42 | 0.48 | 0.78 | 3.0 | 0 | published=39999 expected_deliveries=399990 |
+| postgres | payload_bytes=64 publish_rate_msgs_sec=5000 publishers=16 subscribers=10 | 999805 | 49990 | 0.55 | 0.70 | 0.87 | 2.23 | 8.6 | 0 | published=99981 expected_deliveries=999810 |
+| postgres | payload_bytes=64 publish_rate_msgs_sec=10000 publishers=16 subscribers=10 | 1968539 | 98427 | 0.74 | 1.02 | 1.45 | 2.49 | 5.4 | 0 | published=196852 expected_deliveries=1.96852e+06 |
+| postgres | payload_bytes=64 publish_rate_msgs_sec=20000 publishers=16 subscribers=10 | 2344157 | 117208 | 1.37 | 1.69 | 2.02 | 2.77 | 11.0 | 0 | published=234417 expected_deliveries=2.34417e+06 |
+| redis | payload_bytes=64 publish_rate_msgs_sec=500 publishers=16 subscribers=10 | 99930 | 4996 | 0.92 | 1.35 | 2.18 | 3.40 | 6.5 | 0 | published=9994 expected_deliveries=99940 |
+| redis | payload_bytes=64 publish_rate_msgs_sec=2000 publishers=16 subscribers=10 | 399989 | 19999 | 0.32 | 0.37 | 0.44 | 0.59 | 5.4 | 0 | published=39999 expected_deliveries=399990 |
+| redis | payload_bytes=64 publish_rate_msgs_sec=5000 publishers=16 subscribers=10 | 999951 | 49998 | 0.50 | 0.61 | 0.77 | 1.54 | 6.7 | 0 | published=99998 expected_deliveries=999980 |
+| redis | payload_bytes=64 publish_rate_msgs_sec=10000 publishers=16 subscribers=10 | 1989750 | 99488 | 0.68 | 0.99 | 1.46 | 2.22 | 11.3 | 0 | published=198982 expected_deliveries=1.98982e+06 |
+| redis | payload_bytes=64 publish_rate_msgs_sec=20000 publishers=16 subscribers=10 | 2845906 | 142295 | 1.16 | 1.44 | 1.69 | 2.03 | 16.0 | 0 | published=284609 expected_deliveries=2.84609e+06 |
 
 ## queue
 
 | system | params | ops | ops/s | p50 ms | p90 ms | p99 ms | p99.9 ms | max ms | errs | extra |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 1020860 | 22686 | 5082.37 | 11071.27 | 15648.72 | 15727.52 | 15734.4 | 0 | produced=1.36088e+06 backlog_at_end=340100 |
-| postgres | consumer_batch=20 consumers=16 mode=twophase payload_bytes=200 producer_batch=20 producers=8 rate_jobs_sec=0 | 1377560 | 30612 | 8100.41 | 13853.57 | 14885.22 | 15242.67 | 15284.4 | 0 | produced=1.9668e+06 backlog_at_end=589400 |
-| postgres | consumer_batch=20 consumers=16 mode=delete payload_bytes=200 producer_batch=20 producers=8 rate_jobs_sec=0 | 1839120 | 40869 | 6.15 | 11.81 | 25.36 | 47.57 | 660.0 | 0 | produced=1.8393e+06 backlog_at_end=160 |
-| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224920 | 4998 | 2.47 | 3.93 | 14.43 | 24.28 | 35.8 | 0 | produced=224920 backlog_at_end=0 |
-| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 195680 | 4348 | 13.97 | 26.87 | 116.82 | 677.47 | 769.5 | 0 | produced=195740 backlog_at_end=80 |
-| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224980 | 5000 | 1.67 | 2.84 | 4.59 | 11.20 | 19.9 | 0 | produced=224980 backlog_at_end=0 |
-| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224980 | 5000 | 1.82 | 3.02 | 5.05 | 12.00 | 16.7 | 0 | produced=224980 backlog_at_end=0 |
-| redis | consumers=8 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 187415 | 4165 | 19041.03 | 38987.24 | 42572.18 | 42873.10 | 42909.7 | 0 | produced=3.6188e+06 backlog_at_end=3.431385e+06 |
-| redis | consumers=16 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=8 rate_jobs_sec=0 | 305071 | 6779 | 19942.00 | 38253.13 | 42264.87 | 42661.76 | 42708.6 | 0 | produced=5.95924e+06 backlog_at_end=5.654169e+06 |
-| redis | consumers=8 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224875 | 4997 | 3.25 | 62.22 | 295.91 | 328.92 | 331.8 | 0 | produced=224900 backlog_at_end=25 |
-| redis | consumers=8 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224380 | 4986 | 3.43 | 411.59 | 469.42 | 491.60 | 498.7 | 0 | produced=224820 backlog_at_end=440 |
-| redis | consumers=8 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224980 | 5000 | 1.28 | 2.16 | 2.33 | 2.62 | 11.0 | 0 | produced=224980 backlog_at_end=0 |
-| redis | consumers=8 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224980 | 5000 | 1.30 | 2.19 | 2.43 | 3.44 | 7.3 | 0 | produced=224980 backlog_at_end=0 |
+| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 2026860 | 45041 | 8231.46 | 15787.17 | 16199.16 | 16305.47 | 16317.5 | 0 | produced=3.17344e+06 backlog_at_end=1.14666e+06 |
+| postgres | consumer_batch=20 consumers=16 mode=twophase payload_bytes=200 producer_batch=20 producers=8 rate_jobs_sec=0 | 2129680 | 47326 | 9795.93 | 17900.11 | 19867.28 | 20132.06 | 20156.8 | 0 | produced=3.82978e+06 backlog_at_end=1.70026e+06 |
+| postgres | consumer_batch=20 consumers=16 mode=delete payload_bytes=200 producer_batch=20 producers=8 rate_jobs_sec=0 | 3258660 | 72415 | 1134.23 | 2651.57 | 3612.34 | 3695.45 | 3703.9 | 0 | produced=3.47392e+06 backlog_at_end=215100 |
+| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224980 | 5000 | 1.00 | 1.95 | 2.50 | 11.88 | 15.7 | 0 | produced=224980 backlog_at_end=0 |
+| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224980 | 5000 | 0.98 | 1.94 | 2.44 | 10.37 | 12.2 | 0 | produced=224980 backlog_at_end=0 |
+| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224980 | 5000 | 1.00 | 2.01 | 2.46 | 11.01 | 14.7 | 0 | produced=224980 backlog_at_end=0 |
+| redis | consumers=8 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 368312 | 8185 | 21316.64 | 38392.63 | 42244.79 | 42629.09 | 42671.8 | 0 | produced=7.10776e+06 backlog_at_end=6.739448e+06 |
+| redis | consumers=16 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=8 rate_jobs_sec=0 | 498787 | 11084 | 21379.17 | 38454.78 | 42276.87 | 42656.48 | 42698.7 | 0 | produced=9.73374e+06 backlog_at_end=9.234953e+06 |
+| redis | consumers=8 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224988 | 5000 | 1.30 | 2.18 | 2.35 | 2.50 | 3.7 | 0 | produced=225000 backlog_at_end=12 |
+| redis | consumers=8 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224980 | 5000 | 1.29 | 2.18 | 2.35 | 2.54 | 4.9 | 0 | produced=224980 backlog_at_end=0 |
+| redis | consumers=8 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224988 | 5000 | 1.29 | 2.18 | 2.34 | 2.50 | 4.5 | 0 | produced=225000 backlog_at_end=12 |
 
 ## vector
 
 | system | params | ops | ops/s | p50 ms | p90 ms | p99 ms | p99.9 ms | max ms | errs | extra |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| postgres | ef_search=40 rate_qps=0 workers=16 | 100161 | 3339 | 4.18 | 7.34 | 14.83 | 52.92 | 294.6 | 0 | recall_at_10=0.819 |
-| postgres | ef_search=64 rate_qps=0 workers=16 | 89746 | 2992 | 4.81 | 8.58 | 14.66 | 27.57 | 72.0 | 0 | recall_at_10=0.893 |
-| postgres | ef_search=128 rate_qps=0 workers=16 | 59873 | 1996 | 6.22 | 10.93 | 46.71 | 268.56 | 631.1 | 0 | recall_at_10=0.949 |
-| qdrant | hnsw_ef=40 workers=16 | 33239 | 1108 | 8.92 | 26.57 | 102.60 | 251.39 | 584.1 | 0 | recall_at_10=0.968 |
-| qdrant | hnsw_ef=64 workers=16 | 64503 | 2150 | 6.11 | 12.44 | 26.16 | 82.38 | 192.1 | 0 | recall_at_10=0.987 |
-| qdrant | hnsw_ef=128 workers=16 | 68959 | 2299 | 6.12 | 11.06 | 20.02 | 34.96 | 76.1 | 0 | recall_at_10=0.994 |
+| postgres | ef_search=40 rate_qps=0 workers=16 | 193311 | 6444 | 2.41 | 3.75 | 5.23 | 6.60 | 40.5 | 0 | recall_at_10=0.819 |
+| postgres | ef_search=64 rate_qps=0 workers=16 | 152182 | 5073 | 3.13 | 4.64 | 6.50 | 8.17 | 17.3 | 0 | recall_at_10=0.893 |
+| postgres | ef_search=128 rate_qps=0 workers=16 | 106887 | 3563 | 4.32 | 6.76 | 9.32 | 11.60 | 17.1 | 0 | recall_at_10=0.949 |
+| qdrant | hnsw_ef=40 workers=16 | 141274 | 4709 | 3.22 | 4.78 | 7.97 | 11.19 | 18.7 | 0 | recall_at_10=0.968 |
+| qdrant | hnsw_ef=64 workers=16 | 128406 | 4280 | 3.61 | 4.84 | 7.52 | 10.76 | 14.8 | 0 | recall_at_10=0.987 |
+| qdrant | hnsw_ef=128 workers=16 | 115799 | 3860 | 4.04 | 5.20 | 7.91 | 11.59 | 23.5 | 0 | recall_at_10=0.994 |
