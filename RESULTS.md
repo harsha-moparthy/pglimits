@@ -78,7 +78,7 @@ Generated from `results/*.json`.
 | postgres | payload_bytes=64 publish_rate_msgs_sec=5000 publishers=16 subscribers=10 | 545101 | 27255 | 3.98 | 12.98 | 36.67 | 104.83 | 160.1 | 0 | published=54512 expected_deliveries=545120 |
 | postgres | payload_bytes=64 publish_rate_msgs_sec=10000 publishers=16 subscribers=10 | 1485460 | 74273 | 1.54 | 2.99 | 7.16 | 18.59 | 75.4 | 0 | published=148547 expected_deliveries=1.48547e+06 |
 | postgres | payload_bytes=64 publish_rate_msgs_sec=20000 publishers=16 subscribers=10 | 1620742 | 81037 | 1.84 | 3.04 | 5.30 | 12.88 | 44.6 | 0 | published=162077 expected_deliveries=1.62077e+06 |
-| postgres | payload_bytes=64 publish_rate_msgs_sec=5000 publishers=16 subscribers=10 | 516480 | 25824 | 0.81 | 4.53 | 26.81 | 948.52 | 1697.0 | 0 | published=51648 expected_deliveries=516480 |
+| postgres | payload_bytes=64 publish_rate_msgs_sec=5000 publishers=16 subscribers=10 | 996813 | 49841 | 0.56 | 0.75 | 1.03 | 2.07 | 8.3 | 0 | published=99681 expected_deliveries=996810 |
 | redis | payload_bytes=64 publish_rate_msgs_sec=500 publishers=16 subscribers=10 | 97590 | 4880 | 1.04 | 2.54 | 19.38 | 42.59 | 56.3 | 0 | published=9759 expected_deliveries=97590 |
 | redis | payload_bytes=64 publish_rate_msgs_sec=2000 publishers=16 subscribers=10 | 377790 | 18890 | 1.88 | 5.64 | 14.10 | 24.15 | 48.7 | 0 | published=37795 expected_deliveries=377950 |
 | redis | payload_bytes=64 publish_rate_msgs_sec=5000 publishers=16 subscribers=10 | 896270 | 44814 | 1.14 | 3.43 | 7.91 | 17.30 | 31.3 | 0 | published=89631 expected_deliveries=896310 |
@@ -94,12 +94,14 @@ Generated from `results/*.json`.
 | postgres | consumer_batch=20 consumers=16 mode=delete payload_bytes=200 producer_batch=20 producers=8 rate_jobs_sec=0 | 1839120 | 40869 | 6.15 | 11.81 | 25.36 | 47.57 | 660.0 | 0 | produced=1.8393e+06 backlog_at_end=160 |
 | postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224920 | 4998 | 2.47 | 3.93 | 14.43 | 24.28 | 35.8 | 0 | produced=224920 backlog_at_end=0 |
 | postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 195680 | 4348 | 13.97 | 26.87 | 116.82 | 677.47 | 769.5 | 0 | produced=195740 backlog_at_end=80 |
-| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 43580 | 968 | 9.01 | 29.11 | 1462.97 | 4225.71 | 4229.2 | 0 | produced=43660 backlog_at_end=160 |
+| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224980 | 5000 | 1.67 | 2.84 | 4.59 | 11.20 | 19.9 | 0 | produced=224980 backlog_at_end=0 |
+| postgres | consumer_batch=20 consumers=8 mode=twophase payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224980 | 5000 | 1.82 | 3.02 | 5.05 | 12.00 | 16.7 | 0 | produced=224980 backlog_at_end=0 |
 | redis | consumers=8 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=0 | 187415 | 4165 | 19041.03 | 38987.24 | 42572.18 | 42873.10 | 42909.7 | 0 | produced=3.6188e+06 backlog_at_end=3.431385e+06 |
 | redis | consumers=16 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=8 rate_jobs_sec=0 | 305071 | 6779 | 19942.00 | 38253.13 | 42264.87 | 42661.76 | 42708.6 | 0 | produced=5.95924e+06 backlog_at_end=5.654169e+06 |
 | redis | consumers=8 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224875 | 4997 | 3.25 | 62.22 | 295.91 | 328.92 | 331.8 | 0 | produced=224900 backlog_at_end=25 |
 | redis | consumers=8 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224380 | 4986 | 3.43 | 411.59 | 469.42 | 491.60 | 498.7 | 0 | produced=224820 backlog_at_end=440 |
-| redis | consumers=8 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 46395 | 1031 | 2886.13 | 15287.53 | 15679.49 | 16799.78 | 21346.0 | 31 | produced=60600 backlog_at_end=14365 |
+| redis | consumers=8 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224980 | 5000 | 1.28 | 2.16 | 2.33 | 2.62 | 11.0 | 0 | produced=224980 backlog_at_end=0 |
+| redis | consumers=8 pattern=BLMOVE+LREM ack payload_bytes=200 producer_batch=20 producers=4 rate_jobs_sec=5000 | 224980 | 5000 | 1.30 | 2.19 | 2.43 | 3.44 | 7.3 | 0 | produced=224980 backlog_at_end=0 |
 
 ## vector
 

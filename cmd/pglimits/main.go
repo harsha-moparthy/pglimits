@@ -49,6 +49,10 @@ commands:
 }
 
 func save(res *bench.Result, dir string) {
+	if res.Extra == nil {
+		res.Extra = map[string]any{}
+	}
+	res.Extra["host_load1_at_save"] = bench.HostLoad1()
 	path, err := res.Save(dir)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "save:", err)
