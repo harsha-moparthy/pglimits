@@ -89,7 +89,7 @@ func QueueRedisBench(ctx context.Context, env Env, cfg QueueCfg) (*bench.Result,
 			w := r.Worker(c)
 			proc := fmt.Sprintf("proc:%d", c)
 			for runCtx.Err() == nil {
-				val, err := rdb.BLMove(runCtx, "q", proc, "RIGHT", "LEFT", 250*time.Millisecond).Result()
+				val, err := rdb.BLMove(runCtx, "q", proc, "RIGHT", "LEFT", time.Second).Result()
 				if err != nil {
 					if err != redis.Nil && runCtx.Err() == nil {
 						w.Err()

@@ -1,0 +1,85 @@
+# Benchmark rig: one tuned Postgres vs dedicated systems.
+# Tuning is inline (visible, reproducible). Host assumption: >=6 CPUs and
+# >=16GB available to the container VM.
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: pglimits-pg
+    shm_size: 1g
+    environment:
+      POSTGRES_USER: bench
+      POSTGRES_PASSWORD: bench
+      POSTGRES_DB: bench
+    command:
+      - postgres
+      - -c
+      - shared_buffers=4GB
+      - -c
+      - effective_cache_size=12GB
+      - -c
+      - work_mem=64MB
+      - -c
+      - maintenance_work_mem=1GB
+      - -c
+      - max_wal_size=8GB
+      - -c
+      - min_wal_size=1GB
+      - -c
+      - checkpoint_completion_target=0.9
+      - -c
+      - wal_compression=lz4
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - max_connections=300
+      - -c
+      - jit=off
+      - -c
+      - track_io_timing=on
+      - -c
+      - autovacuum_naptime=10s
+      - -c
+      - autovacuum_vacuum_cost_limit=2000
+      - -c
+      - autovacuum_vacuum_scale_factor=0.05
+      - -c
+      - max_parallel_maintenance_workers=4
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: pglimits-redis
+    # In-memory baseline: the configuration people actually compare against.
+    # The durability asymmetry vs Postgres is called out in the study.
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    ports:
+      - "6379:6379"
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.13.4
+    container_name: pglimits-es
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms2g -Xmx2g
+    ports:
+      # host 9201: 9200 is a common port for other local dev services
+      - "9201:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+
+  qdrant:
+    image: qdrant/qdrant:v1.9.7
+    container_name: pglimits-qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdata:/qdrant/storage
+
+volumes:
+  pgdata:
+  esdata:
+  qdata:

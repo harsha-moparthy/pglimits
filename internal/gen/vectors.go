@@ -8,9 +8,17 @@ import (
 	"sync"
 )
 
+// BaseAndQueries generates nBase+nQueries deterministic d-dim vectors from
+// the same k Gaussian clusters and splits them: queries are held out but
+// in-distribution (drawing them with different centers makes graph search
+// pathologically hard and unrepresentative).
+func BaseAndQueries(nBase, nQueries, d, k int, seed int64) (base, queries [][]float32) {
+	all := Vectors(nBase+nQueries, d, k, seed)
+	return all[:nBase], all[nBase:]
+}
+
 // Vectors generates n deterministic d-dim vectors drawn from k Gaussian
 // clusters (realistic ANN difficulty; uniform random would be too easy).
-// Queries are drawn from the same distribution but held out.
 func Vectors(n, d, k int, seed int64) [][]float32 {
 	rng := rand.New(rand.NewSource(seed))
 	centers := make([][]float32, k)

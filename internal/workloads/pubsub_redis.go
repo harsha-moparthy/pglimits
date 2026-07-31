@@ -2,6 +2,7 @@ package workloads
 
 import (
 	"context"
+	"fmt"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -22,14 +23,29 @@ func PubSubRedisBench(ctx context.Context, env Env, cfg PubSubCfg) (*bench.Resul
 	r := bench.NewRun(cfg.Dur, cfg.Subscribers)
 	var published, pubErrs atomic.Int64
 
+	// Note: no ps.Receive() confirmation here — under RESP3 (go-redis v9
+	// default) subscribe confirmations are consumed internally as push
+	// notifications and Receive would block forever. Readiness is verified
+	// via PubSubNumSub below.
 	subs := make([]*redis.PubSub, cfg.Subscribers)
 	for i := range subs {
 		ps := rdb.Subscribe(ctx, "bench")
-		if _, err := ps.Receive(ctx); err != nil { // wait for subscribe confirmation
-			return nil, err
-		}
 		defer ps.Close()
 		subs[i] = ps
+	}
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		n, err := rdb.PubSubNumSub(ctx, "bench").Result()
+		if err != nil {
+			return nil, err
+		}
+		if n["bench"] >= int64(cfg.Subscribers) {
+			break
+		}
+		if time.Now().After(deadline) {
+			return nil, fmt.Errorf("only %d/%d subscribers registered", n["bench"], cfg.Subscribers)
+		}
+		time.Sleep(50 * time.Millisecond)
 	}
 
 	start := r.Start()

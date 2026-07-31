@@ -3,6 +3,7 @@ package workloads
 import (
 	"context"
 	"fmt"
+	"math/rand"
 	"time"
 
 	"github.com/harsha-moparthy/pglimits/internal/bench"
@@ -85,7 +86,7 @@ func VectorQdrantBench(ctx context.Context, env Env, workers int, dur time.Durat
 	if err != nil {
 		return nil, err
 	}
-	queries := gen.Vectors(cfg.Queries, cfg.Dim, cfg.Clusters, cfg.Seed+200)
+	_, queries := gen.BaseAndQueries(cfg.Vecs, cfg.Queries, cfg.Dim, cfg.Clusters, cfg.Seed+100)
 
 	got := make([][]int, len(queries))
 	for i, q := range queries {
@@ -98,8 +99,12 @@ func VectorQdrantBench(ctx context.Context, env Env, workers int, dur time.Durat
 	recall := gen.Recall(truth, got, 10)
 
 	r := bench.NewRun(dur, workers)
+	rngs := make([]*rand.Rand, workers)
+	for i := range rngs {
+		rngs[i] = rand.New(rand.NewSource(int64(8000 + i)))
+	}
 	r.Closed(ctx, func(ctx context.Context, w int) (time.Duration, error) {
-		q := queries[(int(time.Now().UnixNano())+w)%len(queries)]
+		q := queries[rngs[w].Intn(len(queries))]
 		t0 := time.Now()
 		_, err := qdrantSearch(ctx, env, q, 10, ef)
 		return time.Since(t0), err

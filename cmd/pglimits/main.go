@@ -26,7 +26,7 @@ func getEnv() workloads.Env {
 	return workloads.Env{
 		PgURL:      envOr("PG_URL", "postgres://bench:bench@localhost:5432/bench"),
 		RedisAddr:  envOr("REDIS_ADDR", "localhost:6379"),
-		ESURL:      envOr("ES_URL", "http://localhost:9200"),
+		ESURL:      envOr("ES_URL", "http://localhost:9201"),
 		QdrantURL:  envOr("QDRANT_URL", "http://localhost:6333"),
 		ResultsDir: envOr("RESULTS_DIR", "results"),
 		DataDir:    envOr("DATA_DIR", "data"),
@@ -75,8 +75,9 @@ func main() {
 		fs.IntVar(&cfg.Vecs, "vecs", cfg.Vecs, "vector base size")
 		fs.IntVar(&cfg.Dim, "dim", cfg.Dim, "vector dimensions")
 		fs.IntVar(&cfg.Queries, "queries", cfg.Queries, "held-out vector queries")
+		only := fs.String("only", "all", "all|text|vectors")
 		fs.Parse(args)
-		if err := workloads.Setup(ctx, env, cfg); err != nil {
+		if err := workloads.Setup(ctx, env, cfg, *only); err != nil {
 			fmt.Fprintln(os.Stderr, "setup:", err)
 			os.Exit(1)
 		}

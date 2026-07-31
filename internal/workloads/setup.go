@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/jackc/pgx/v5"
 	"github.com/harsha-moparthy/pglimits/internal/gen"
+	"github.com/jackc/pgx/v5"
 )
 
 // Dataset knobs. Fixed seeds: every system indexes byte-identical data.
@@ -29,7 +29,11 @@ func DefaultSetup() SetupCfg {
 
 // Setup provisions schemas and loads identical datasets into Postgres,
 // Elasticsearch, and Qdrant, then computes exact vector ground truth.
-func Setup(ctx context.Context, env Env, cfg SetupCfg) error {
+// only: "all" | "text" | "vectors" (partial reload after generator changes).
+func Setup(ctx context.Context, env Env, cfg SetupCfg, only string) error {
+	doText := only == "all" || only == "text"
+	doVecs := only == "all" || only == "vectors"
+
 	pool, err := env.Pool(ctx, 8)
 	if err != nil {
 		return fmt.Errorf("postgres: %w", err)
@@ -40,24 +44,28 @@ func Setup(ctx context.Context, env Env, cfg SetupCfg) error {
 
 	// --- Postgres schema ---
 	log("creating postgres schema")
-	ddl := []string{
-		`CREATE EXTENSION IF NOT EXISTS vector`,
-		`DROP TABLE IF EXISTS jobs`,
-		`CREATE TABLE jobs (
+	ddl := []string{`CREATE EXTENSION IF NOT EXISTS vector`}
+	if doText {
+		ddl = append(ddl,
+			`DROP TABLE IF EXISTS jobs`,
+			`CREATE TABLE jobs (
 			id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 			payload bytea NOT NULL,
 			claimed_at timestamptz
 		)`,
-		`CREATE INDEX jobs_pending ON jobs (id) WHERE claimed_at IS NULL`,
-		`DROP TABLE IF EXISTS docs`,
-		`CREATE TABLE docs (
+			`CREATE INDEX jobs_pending ON jobs (id) WHERE claimed_at IS NULL`,
+			`DROP TABLE IF EXISTS docs`,
+			`CREATE TABLE docs (
 			id bigint PRIMARY KEY,
 			title text NOT NULL,
 			body text NOT NULL,
 			tsv tsvector GENERATED ALWAYS AS (to_tsvector('simple', title || ' ' || body)) STORED
-		)`,
-		`DROP TABLE IF EXISTS vecs`,
-		fmt.Sprintf(`CREATE TABLE vecs (id int PRIMARY KEY, v vector(%d))`, cfg.Dim),
+		)`)
+	}
+	if doVecs {
+		ddl = append(ddl,
+			`DROP TABLE IF EXISTS vecs`,
+			fmt.Sprintf(`CREATE TABLE vecs (id int PRIMARY KEY, v vector(%d))`, cfg.Dim))
 	}
 	for _, s := range ddl {
 		if _, err := pool.Exec(ctx, s); err != nil {
@@ -66,44 +74,50 @@ func Setup(ctx context.Context, env Env, cfg SetupCfg) error {
 	}
 
 	// --- FTS corpus: identical docs into Postgres (COPY) and ES (_bulk) ---
-	log("generating corpus: %d docs, vocab %d", cfg.Docs, cfg.VocabSize)
-	corpus := gen.NewCorpus(cfg.VocabSize, cfg.Seed)
-	docs := make([]gen.Doc, cfg.Docs)
-	for i := range docs {
-		docs[i] = corpus.Next(int64(i))
+	if doText {
+		log("generating corpus: %d docs, vocab %d", cfg.Docs, cfg.VocabSize)
+		corpus := gen.NewCorpus(cfg.VocabSize, cfg.Seed)
+		docs := make([]gen.Doc, cfg.Docs)
+		for i := range docs {
+			docs[i] = corpus.Next(int64(i))
+		}
+
+		log("loading corpus into postgres (COPY)")
+		t0 := time.Now()
+		_, err = pool.CopyFrom(ctx, pgx.Identifier{"docs"}, []string{"id", "title", "body"},
+			pgx.CopyFromSlice(len(docs), func(i int) ([]any, error) {
+				return []any{docs[i].ID, docs[i].Title, docs[i].Body}, nil
+			}))
+		if err != nil {
+			return fmt.Errorf("copy docs: %w", err)
+		}
+		log("copy done in %s; building GIN index", time.Since(t0).Round(time.Second))
+		t0 = time.Now()
+		if _, err := pool.Exec(ctx, `CREATE INDEX docs_tsv_gin ON docs USING gin (tsv)`); err != nil {
+			return fmt.Errorf("gin index: %w", err)
+		}
+		if _, err := pool.Exec(ctx, `VACUUM ANALYZE docs`); err != nil {
+			return err
+		}
+		log("GIN index in %s", time.Since(t0).Round(time.Second))
+
+		log("loading corpus into elasticsearch (_bulk)")
+		if err := esLoad(ctx, env, docs); err != nil {
+			return fmt.Errorf("elasticsearch: %w", err)
+		}
 	}
 
-	log("loading corpus into postgres (COPY)")
-	t0 := time.Now()
-	_, err = pool.CopyFrom(ctx, pgx.Identifier{"docs"}, []string{"id", "title", "body"},
-		pgx.CopyFromSlice(len(docs), func(i int) ([]any, error) {
-			return []any{docs[i].ID, docs[i].Title, docs[i].Body}, nil
-		}))
-	if err != nil {
-		return fmt.Errorf("copy docs: %w", err)
-	}
-	log("copy done in %s; building GIN index", time.Since(t0).Round(time.Second))
-	t0 = time.Now()
-	if _, err := pool.Exec(ctx, `CREATE INDEX docs_tsv_gin ON docs USING gin (tsv)`); err != nil {
-		return fmt.Errorf("gin index: %w", err)
-	}
-	if _, err := pool.Exec(ctx, `VACUUM ANALYZE docs`); err != nil {
-		return err
-	}
-	log("GIN index in %s", time.Since(t0).Round(time.Second))
-
-	log("loading corpus into elasticsearch (_bulk)")
-	if err := esLoad(ctx, env, docs); err != nil {
-		return fmt.Errorf("elasticsearch: %w", err)
+	if !doVecs {
+		log("setup complete (text only)")
+		return nil
 	}
 
 	// --- vectors: identical points into Postgres (pgvector) and Qdrant ---
 	log("generating vectors: %d x %d (%d clusters)", cfg.Vecs, cfg.Dim, cfg.Clusters)
-	base := gen.Vectors(cfg.Vecs, cfg.Dim, cfg.Clusters, cfg.Seed+100)
-	queries := gen.Vectors(cfg.Queries, cfg.Dim, cfg.Clusters, cfg.Seed+200)
+	base, queries := gen.BaseAndQueries(cfg.Vecs, cfg.Queries, cfg.Dim, cfg.Clusters, cfg.Seed+100)
 
 	log("loading vectors into postgres")
-	t0 = time.Now()
+	t0 := time.Now()
 	const vb = 1000
 	for lo := 0; lo < len(base); lo += vb {
 		hi := min(lo+vb, len(base))

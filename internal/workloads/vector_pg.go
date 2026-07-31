@@ -55,7 +55,7 @@ func VectorPGBench(ctx context.Context, env Env, workers int, dur time.Duration,
 	}
 	defer pool.Close()
 
-	queries := gen.Vectors(cfg.Queries, cfg.Dim, cfg.Clusters, cfg.Seed+200)
+	_, queries := gen.BaseAndQueries(cfg.Vecs, cfg.Queries, cfg.Dim, cfg.Clusters, cfg.Seed+100)
 	qstr := make([]string, len(queries))
 	for i, q := range queries {
 		qstr[i] = VecString(q)
